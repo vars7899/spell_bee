@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spell Bee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #f5f2ed;
+      --surface:    #faf8f5;
+      --surface2:   #ede9e2;
+      --border:     #d6d0c6;
+      --border2:    #b8b0a2;
+      --ink:        #1a1814;
+      --ink2:       #4a463e;
+      --ink3:       #8a857b;
+      --ink4:       #b0a99e;
+      --accent:     #2b3a8c;
+      --accent-dim: rgba(43,58,140,0.08);
+      --accent-mid: rgba(43,58,140,0.18);
+      --green:      #1a6b3c;
+      --green-dim:  rgba(26,107,60,0.08);
+      --red:        #8c2020;
+      --red-dim:    rgba(140,32,32,0.08);
+      --gold:       #8c6820;
+      --r:          4px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 48px 16px 80px;
+    }
+
+    .app { width: 100%; max-width: 560px; }
+
+    /* ── Header ──────────────────────────────────────── */
+    .header {
+      margin-bottom: 40px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 16px;
+    }
+    .header-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .header-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .header-sub {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink3);
+      font-weight: 500;
+    }
+
+    /* ── Setup card ──────────────────────────────────── */
+    .setup-block { display: flex; flex-direction: column; gap: 0; }
+
+    .field-group {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .field-group:last-of-type { border-bottom: none; }
+
+    .field-label {
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--ink3);
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    /* Genre grid */
+    .genre-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 440px) { .genre-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .genre-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      font-family: inherit;
+      color: var(--ink2);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    .genre-btn:hover { border-color: var(--border2); color: var(--ink); }
+    .genre-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .genre-btn-name { display: block; }
+
+    /* Level + rounds row */
+    .config-row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .config-col { flex: 1; min-width: 140px; }
+
+    .level-group { display: flex; gap: 6px; }
+    .level-btn {
+      flex: 1;
+      padding: 9px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--ink3);
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      letter-spacing: 0.2px;
+    }
+    .level-btn:hover { border-color: var(--border2); color: var(--ink2); }
+    .level-btn.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* Rounds select */
+    .select-wrap { position: relative; display: inline-block; width: 100%; }
+    select {
+      width: 100%;
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--ink2);
+      font-size: 12px;
+      font-family: inherit;
+      padding: 9px 32px 9px 12px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .15s;
+    }
+    select:focus { border-color: var(--accent); }
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--ink3);
+      pointer-events: none;
+    }
+
+    /* How to play */
+    .howto {
+      background: var(--surface2);
+      border-left: 3px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 var(--r) var(--r) 0;
+      font-size: 12.5px;
+      color: var(--ink2);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .howto strong { color: var(--ink); font-weight: 500; }
+    .howto code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1px 5px;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      background: var(--ink);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--r);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .15s, opacity .15s;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--ink2); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      background: transparent;
+      color: var(--ink3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      letter-spacing: 0.2px;
+    }
+    .btn-secondary:hover { border-color: var(--border2); color: var(--ink2); }
+
+    /* ── Game section ────────────────────────────────── */
+    .game-block { display: flex; flex-direction: column; gap: 0; }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .mic-area { display: flex; align-items: center; gap: 10px; }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink4);
+      flex-shrink: 0;
+    }
+    .status-dot.live   { background: var(--green); animation: blink 2s ease-in-out infinite; }
+    .status-dot.active { background: var(--accent); animation: blink 1s ease-in-out infinite; }
+    .status-dot.error  { background: var(--red); }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .status-text {
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--ink3);
+      font-weight: 500;
+    }
+
+    .connect-btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      background: transparent;
+      font-size: 11px;
+      font-family: inherit;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      color: var(--ink2);
+      transition: all .15s;
+    }
+    .connect-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .connect-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .connect-btn.live { border-color: var(--green); color: var(--green); }
+
+    /* Score row */
+    .score-row {
+      display: flex;
+      gap: 1px;
+      margin-bottom: 28px;
+    }
+    .score-cell {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .score-cell:first-child { border-radius: var(--r) 0 0 var(--r); }
+    .score-cell:last-child  { border-radius: 0 var(--r) var(--r) 0; }
+    .score-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink4); margin-bottom: 4px; }
+    .score-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .score-sub { font-size: 11px; color: var(--ink3); margin-top: 3px; }
+
+    /* Word hint */
+    .word-section { margin-bottom: 28px; }
+    .word-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink4);
+      margin-bottom: 16px;
+      display: block;
+    }
+    .word-slots {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 52px;
+    }
+    .slot {
+      width: 28px;
+      height: 48px;
+      border-bottom: 2px solid var(--border2);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--accent);
+      transition: border-color .25s;
+    }
+    .slot .placeholder {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border2);
+      margin-bottom: 6px;
+    }
+    .slot.correct { border-color: var(--green); color: var(--green); }
+    .slot.wrong   { border-color: var(--red);   color: var(--red); }
+    .word-len-note { font-size: 11px; color: var(--ink3); margin-top: 10px; font-style: italic; }
+    .word-empty-note { font-size: 13px; color: var(--ink4); }
+
+    /* Waveform */
+    .wave-inline {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+      margin-left: 4px;
+    }
+    .wave-inline.active { display: flex; }
+    .wave-bar {
+      width: 2px;
+      border-radius: 1px;
+      background: var(--accent);
+      animation: wavebar 1.1s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1) { height: 4px;  animation-delay: 0s; }
+    .wave-bar:nth-child(2) { height: 10px; animation-delay: .12s; }
+    .wave-bar:nth-child(3) { height: 16px; animation-delay: .24s; }
+    .wave-bar:nth-child(4) { height: 10px; animation-delay: .36s; }
+    .wave-bar:nth-child(5) { height: 4px;  animation-delay: .48s; }
+    @keyframes wavebar {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.6); }
+    }
+
+    /* Transcript */
+    .transcript-section { margin-bottom: 20px; }
+    .transcript-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink4);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .transcript-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px 14px;
+      min-height: 52px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+      letter-spacing: 0.3px;
+      transition: border-color .2s;
+      line-height: 1.5;
+    }
+    .transcript-box.active { border-color: var(--accent); }
+    .transcript-empty { color: var(--ink4); font-family: 'Inter', sans-serif; font-size: 12px; font-style: italic; letter-spacing: 0; }
+
+    /* Feedback */
+    .feedback-box {
+      border-radius: var(--r);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all .25s;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink3);
+      margin-bottom: 20px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+    .feedback-box.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .feedback-box.wrong   { background: var(--red-dim);   border-color: var(--red);   color: var(--red); }
+
+    /* Hints strip */
+    .hints-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .hint-tag {
+      font-size: 11px;
+      color: var(--ink4);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--surface);
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    /* Game over */
+    .game-over-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 56px 24px;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+    .game-over-panel.visible { display: flex; }
+    .go-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ink3);
+    }
+    .go-score {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      line-height: 1;
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .go-denom {
+      font-size: 18px;
+      color: var(--ink3);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+    }
+    .go-message {
+      font-size: 14px;
+      color: var(--ink2);
+      max-width: 300px;
+      line-height: 1.6;
+      font-style: italic;
+      font-family: 'Playfair Display', serif;
+    }
+    .go-btn {
+      margin-top: 12px;
+      padding: 12px 40px;
+      background: var(--ink);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--r);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background .15s;
+    }
+    .go-btn:hover { background: var(--ink2); }
+
+    /* Util */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <h1 class="header-title">Spell <em>Bee</em></h1>
+    <span class="header-sub">Voice Game</span>
+  </div>
+
+  <!-- ── SETUP ─────────────────────────────────────────── -->
+  <div id="setup-section" class="setup-block">
+
+    <div class="field-group">
+      <span class="field-label">Genre</span>
+      <div class="genre-grid" id="genre-grid">
+        <button class="genre-btn" data-genre="Fruits"><span class="genre-btn-name">Fruits</span></button>
+        <button class="genre-btn" data-genre="Animals"><span class="genre-btn-name">Animals</span></button>
+        <button class="genre-btn" data-genre="Technology"><span class="genre-btn-name">Technology</span></button>
+        <button class="genre-btn" data-genre="Medical"><span class="genre-btn-name">Medical</span></button>
+        <button class="genre-btn" data-genre="Geography"><span class="genre-btn-name">Geography</span></button>
+        <button class="genre-btn selected" data-genre="Everyday"><span class="genre-btn-name">Everyday</span></button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="config-row">
+        <div class="config-col">
+          <span class="field-label">Difficulty</span>
+          <div class="level-group" id="level-group">
+            <button class="level-btn selected" data-level="Beginner">Beginner</button>
+            <button class="level-btn" data-level="Intermediate">Intermediate</button>
+            <button class="level-btn" data-level="Advanced">Advanced</button>
+          </div>
+        </div>
+        <div class="config-col" style="max-width:140px;">
+          <span class="field-label">Rounds</span>
+          <div class="select-wrap">
+            <select id="round-select">
+              <option value="3">3 rounds</option>
+              <option value="5" selected>5 rounds</option>
+              <option value="10">10 rounds</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="howto">
+        <strong>How to play</strong> — the bot speaks a word. Spell it back letter by letter:
+        say <code>A, P, P, L, E</code> or NATO alphabet like <code>alpha papa papa lima echo</code>.
+        Say <code>repeat</code> at any time to hear the word again.
+      </div>
+      <button class="btn-primary" id="start-btn" onclick="startGame()">Start Game</button>
+    </div>
+
+  </div>
+
+  <!-- ── GAME ──────────────────────────────────────────── -->
+  <div id="game-section" class="game-block hidden">
+
+    <!-- Active game UI — hidden when game is over -->
+    <div id="game-active">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="mic-area">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-text" id="status-text">Not connected</span>
+        <div class="wave-inline" id="wave-anim">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+      </div>
+      <button class="connect-btn" id="connect-btn" onclick="connectAudio()">Connect mic</button>
+    </div>
+
+    <!-- Score -->
+    <div class="score-row">
+      <div class="score-cell">
+        <div class="score-label">Score</div>
+        <div class="score-val" id="score-val">0</div>
+        <div class="score-sub" id="score-sub">of 0 correct</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">Round</div>
+        <div class="score-val" id="round-val">1</div>
+        <div class="score-sub" id="round-sub">of 0 rounds</div>
+      </div>
+    </div>
+
+    <!-- Word hint -->
+    <div class="word-section">
+      <span class="word-label">Word to spell</span>
+      <div class="word-slots" id="word-slots">
+        <span class="word-empty-note">Waiting for game to start</span>
+      </div>
+      <div class="word-len-note" id="word-len-note"></div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="feedback-box" id="feedback-box">Awaiting first word…</div>
+
+    <!-- Transcript -->
+    <div class="transcript-section">
+      <span class="transcript-label">What I heard</span>
+      <div class="transcript-box" id="transcript-box">
+        <span class="transcript-empty" id="transcript-ph">Your spelling will appear here</span>
+        <span id="transcript-text" style="display:none;"></span>
+      </div>
+    </div>
+
+    <!-- Hints -->
+    <div class="hints-strip">
+      <span class="hint-tag">say "A, P, P, L, E"</span>
+      <span class="hint-tag">or nato: "alpha papa..."</span>
+      <span class="hint-tag">say "repeat" to hear again</span>
+    </div>
+
+    <!-- Bottom -->
+    <div class="bottom-bar">
+      <button class="btn-secondary" onclick="resetGame()">Back to setup</button>
+    </div>
+
+    </div><!-- /game-active -->
+
+    <!-- Game over — replaces the active game UI -->
+    <div class="game-over-panel hidden" id="game-over-panel">
+      <div class="go-heading">Game Over</div>
+      <div>
+        <div class="go-score" id="go-score">0</div>
+        <div class="go-denom" id="go-denom">out of 0</div>
+      </div>
+      <div class="go-message" id="go-message">Well played.</div>
+      <button class="go-btn" onclick="resetGame()">Play again</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+/* ── State ────────────────────────────────────────────── */
+let selectedGenre = 'Everyday';
+let selectedLevel = 'Beginner';
+let selectedLimit = 5;
+
+let ws = null, audioCtx = null, micStream = null;
+let micProcessor = null, micSource = null;
+let pollingTimer = null;
+let audioQueue = [], isPlayingAudio = false;
+
+/* ── Genre / level / rounds ──────────────────────────── */
+document.querySelectorAll('.genre-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.genre-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+    selectedGenre = b.dataset.genre;
+  });
+});
+
+document.querySelectorAll('.level-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.level-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+    selectedLevel = b.dataset.level;
+  });
+});
+
+document.getElementById('round-select').addEventListener('change', e => {
+  selectedLimit = parseInt(e.target.value);
+});
+
+/* ── Start game ──────────────────────────────────────── */
+async function startGame() {
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.textContent = 'Starting…';
+
+  // Clean up any leftover state from a previous game
+  stopPolling();
+  disconnectAudio();
+
+  try {
+    const res = await fetch('/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ genre: selectedGenre, level: selectedLevel, limit: selectedLimit }),
+    });
+    if (!res.ok) throw new Error('Server error');
+
+    // Reset UI for fresh game
+    document.getElementById('score-val').textContent = '0';
+    document.getElementById('round-val').textContent = '1';
+    document.getElementById('feedback-box').textContent = 'Connect your microphone to start!';
+    document.getElementById('feedback-box').className = 'feedback-box';
+    document.getElementById('transcript-text').textContent = '';
+    document.getElementById('transcript-ph').style.display = '';
+    document.getElementById('transcript-text').style.display = 'none';
+    document.getElementById('transcript-box').classList.remove('active');
+    document.getElementById('connect-btn').disabled = false;
+    document.getElementById('connect-btn').textContent = 'Connect mic';
+    document.getElementById('connect-btn').classList.remove('live');
+    setMicState('idle');
+
+    // Show game section with active UI visible
+    document.getElementById('game-active').classList.remove('hidden');
+    document.getElementById('game-over-panel').classList.add('hidden');
+    document.getElementById('game-over-panel').classList.remove('visible');
+    document.getElementById('setup-section').classList.add('hidden');
+    document.getElementById('game-section').classList.remove('hidden');
+    document.getElementById('round-sub').textContent = `of ${selectedLimit} rounds`;
+    document.getElementById('score-sub').textContent = `of ${selectedLimit} correct`;
+    startPolling();
+  } catch (err) {
+    alert('Could not start game: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Start Game';
+  }
+}
+
+function pbEncodeVarint(value) {
+  const bytes = [];
+  while (value > 0x7f) { bytes.push((value & 0x7f) | 0x80); value >>>= 7; }
+  bytes.push(value & 0x7f);
+  return bytes;
+}
+
+function pbEncodeTag(fieldNumber, wireType) {
+  return pbEncodeVarint((fieldNumber << 3) | wireType);
+}
+
+function pbEncodeBytes(fieldNumber, data) {
+  const tag = pbEncodeTag(fieldNumber, 2); // wire type 2 = length-delimited
+  const len = pbEncodeVarint(data.byteLength);
+  const out = new Uint8Array(tag.length + len.length + data.byteLength);
+  out.set(tag, 0);
+  out.set(len, tag.length);
+  out.set(new Uint8Array(data), tag.length + len.length);
+  return out;
+}
+
+function pbEncodeVarintField(fieldNumber, value) {
+  const tag = pbEncodeTag(fieldNumber, 0); // wire type 0 = varint
+  const val = pbEncodeVarint(value);
+  const out = new Uint8Array(tag.length + val.length);
+  out.set(tag, 0);
+  out.set(val, tag.length);
+  return out;
+}
+
+/* Build a Pipecat Frame containing an AudioRawFrame (field 2) */
+function buildAudioFrame(pcmBytes, sampleRate, numChannels) {
+  // AudioRawFrame: audio=3(bytes), sample_rate=4(uint32), num_channels=5(uint32)
+  const audioField = pbEncodeBytes(3, pcmBytes);
+  const srField    = pbEncodeVarintField(4, sampleRate);
+  const chField    = pbEncodeVarintField(5, numChannels);
+  const inner = new Uint8Array(audioField.length + srField.length + chField.length);
+  inner.set(audioField, 0);
+  inner.set(srField, audioField.length);
+  inner.set(chField, audioField.length + srField.length);
+  // Frame: audio = field 2 (length-delimited)
+  return pbEncodeBytes(2, inner);
+}
+
+/* Decode a protobuf Frame, extract audio bytes if it's an AudioRawFrame */
+function decodeFrame(buf) {
+  const bytes = new Uint8Array(buf);
+  let pos = 0;
+  const result = { type: null, audio: null, sampleRate: 0, numChannels: 0, text: null };
+
+  while (pos < bytes.length) {
+    const { value: tagVal, newPos: p1 } = readVarint(bytes, pos);
+    pos = p1;
+    const fieldNumber = tagVal >>> 3;
+    const wireType = tagVal & 0x7;
+
+    if (wireType === 2) { // length-delimited
+      const { value: len, newPos: p2 } = readVarint(bytes, pos);
+      pos = p2;
+      const data = bytes.slice(pos, pos + len);
+      pos += len;
+
+      if (fieldNumber === 2) { // AudioRawFrame
+        result.type = 'audio';
+        parseAudioRawFrame(data, result);
+      }
+    } else if (wireType === 0) {
+      const { newPos: p2 } = readVarint(bytes, pos);
+      pos = p2;
+    } else {
+      break; // unknown wire type, stop
+    }
+  }
+  return result;
+}
+
+function parseAudioRawFrame(bytes, result) {
+  let pos = 0;
+  while (pos < bytes.length) {
+    const { value: tagVal, newPos: p1 } = readVarint(bytes, pos);
+    pos = p1;
+    const fieldNumber = tagVal >>> 3;
+    const wireType = tagVal & 0x7;
+
+    if (wireType === 2) {
+      const { value: len, newPos: p2 } = readVarint(bytes, pos);
+      pos = p2;
+      if (fieldNumber === 3) result.audio = bytes.slice(pos, pos + len);
+      pos += len;
+    } else if (wireType === 0) {
+      const { value: val, newPos: p2 } = readVarint(bytes, pos);
+      pos = p2;
+      if (fieldNumber === 4) result.sampleRate = val;
+      if (fieldNumber === 5) result.numChannels = val;
+    } else {
+      break;
+    }
+  }
+}
+
+function readVarint(bytes, pos) {
+  let value = 0, shift = 0;
+  while (pos < bytes.length) {
+    const b = bytes[pos++];
+    value |= (b & 0x7f) << shift;
+    if ((b & 0x80) === 0) break;
+    shift += 7;
+  }
+  return { value: value >>> 0, newPos: pos };
+}
+
+/* ── Connect mic + WebSocket ─────────────────────────── */
+async function connectAudio() {
+  const btn = document.getElementById('connect-btn');
+  btn.disabled = true;
+  btn.textContent = 'Connecting…';
+
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+      video: false,
+    });
+
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    micSource = audioCtx.createMediaStreamSource(micStream);
+
+    const bufSize = 4096;
+    micProcessor = audioCtx.createScriptProcessor(bufSize, 1, 1);
+
+    const inputSampleRate = audioCtx.sampleRate;
+    const outputSampleRate = 16000;
+
+    micProcessor.onaudioprocess = e => {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const floats = e.inputBuffer.getChannelData(0);
+
+      // Downsample to 16kHz and convert to int16
+      let samples;
+      if (inputSampleRate !== outputSampleRate) {
+        const ratio = inputSampleRate / outputSampleRate;
+        const newLen = Math.floor(floats.length / ratio);
+        samples = new Int16Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const srcIdx = Math.floor(i * ratio);
+          samples[i] = Math.max(-32768, Math.min(32767, floats[srcIdx] * 32767));
+        }
+      } else {
+        samples = new Int16Array(floats.length);
+        for (let i = 0; i < floats.length; i++)
+          samples[i] = Math.max(-32768, Math.min(32767, floats[i] * 32767));
+      }
+
+      // Wrap in protobuf Frame > AudioRawFrame
+      const frame = buildAudioFrame(new Uint8Array(samples.buffer), outputSampleRate, 1);
+      ws.send(frame.buffer);
+    };
+
+    micSource.connect(micProcessor);
+    // Connect to a silent destination to keep the processor alive
+    // without playing mic audio through speakers (avoids feedback/noise)
+    const silentDest = audioCtx.createGain();
+    silentDest.gain.value = 0;
+    silentDest.connect(audioCtx.destination);
+    micProcessor.connect(silentDest);
+
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws`);
+    ws.binaryType = 'arraybuffer';
+
+    ws.onopen = () => {
+      setMicState('live');
+      btn.textContent = 'Live';
+      btn.classList.add('live');
+    };
+
+    ws.onmessage = evt => {
+      if (evt.data instanceof ArrayBuffer) {
+        const decoded = decodeFrame(evt.data);
+        if (decoded.type === 'audio' && decoded.audio && decoded.audio.length > 0) {
+          enqueueAudio(decoded.audio.buffer, decoded.sampleRate || 16000);
+        }
+      }
+    };
+
+    ws.onclose = () => {
+      setMicState('idle');
+      btn.disabled = false;
+      btn.textContent = 'Connect mic';
+      btn.classList.remove('live');
+    };
+
+    ws.onerror = () => {
+      setMicState('error');
+      btn.disabled = false;
+      btn.textContent = 'Reconnect';
+      btn.classList.remove('live');
+    };
+
+  } catch (err) {
+    alert('Microphone error: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Connect mic';
+    setMicState('idle');
+  }
+}
+
+/* ── Audio playback ──────────────────────────────────── */
+let nextPlayTime = 0;
+
+function enqueueAudio(pcmBuffer, sampleRate) {
+  audioQueue.push({ pcmBuffer, sampleRate });
+  if (!isPlayingAudio) drainAudioQueue();
+}
+
+async function drainAudioQueue() {
+  if (!audioQueue.length) { isPlayingAudio = false; nextPlayTime = 0; return; }
+  isPlayingAudio = true;
+
+  if (audioCtx && audioCtx.state === 'suspended') {
+    try { await audioCtx.resume(); } catch {}
+  }
+
+  const { pcmBuffer, sampleRate } = audioQueue.shift();
+
+  try {
+    const pcmView = new DataView(pcmBuffer);
+    const numSamples = pcmBuffer.byteLength / 2;
+    if (numSamples <= 0) { drainAudioQueue(); return; }
+
+    const audioBuffer = audioCtx.createBuffer(1, numSamples, sampleRate);
+    const channelData = audioBuffer.getChannelData(0);
+    for (let i = 0; i < numSamples; i++) {
+      channelData[i] = pcmView.getInt16(i * 2, true) / 32768;
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = audioBuffer;
+    src.connect(audioCtx.destination);
+    src.onended = drainAudioQueue;
+
+    // Schedule seamlessly to avoid gaps
+    const now = audioCtx.currentTime;
+    const startAt = nextPlayTime > now ? nextPlayTime : now;
+    src.start(startAt);
+    nextPlayTime = startAt + audioBuffer.duration;
+  } catch (e) {
+    console.warn('Audio chunk skipped:', e);
+    drainAudioQueue();
+  }
+}
+
+/* ── Status indicator ────────────────────────────────── */
+function setMicState(state) {
+  const dot   = document.getElementById('status-dot');
+  const label = document.getElementById('status-text');
+  dot.className = 'status-dot';
+  if (state === 'live')   { dot.classList.add('live');   label.textContent = 'Mic live'; }
+  if (state === 'active') { dot.classList.add('active'); label.textContent = 'Listening'; }
+  if (state === 'error')  { dot.classList.add('error');  label.textContent = 'Failed to connect'; }
+  if (state === 'idle')   { label.textContent = 'Not connected'; }
+}
+
+/* ── Polling ─────────────────────────────────────────── */
+function startPolling() { pollingTimer = setInterval(fetchState, 800); }
+function stopPolling()  { if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; } }
+
+async function fetchState() {
+  try {
+    const res = await fetch('/state');
+    if (!res.ok) return;
+    updateUI(await res.json());
+  } catch {}
+}
+
+/* ── UI update ───────────────────────────────────────── */
+function updateUI(s) {
+  // Status dot + wave
+  const dot  = document.getElementById('status-dot');
+  const wave = document.getElementById('wave-anim');
+  const label = document.getElementById('status-text');
+
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    if (s.status === 'listening') {
+      dot.className = 'status-dot active';
+      label.textContent = 'Your turn — spell the word';
+      wave.classList.add('active');
+    } else if (s.status === 'speaking') {
+      dot.className = 'status-dot live';
+      label.textContent = 'Bot speaking — listen';
+      wave.classList.remove('active');
+    } else {
+      dot.className = 'status-dot live';
+      label.textContent = 'Mic live';
+      wave.classList.remove('active');
+    }
+  }
+
+  // Score & Round
+  document.getElementById('score-val').textContent = s.score ?? 0;
+  document.getElementById('round-val').textContent  = Math.min(s.round ?? 1, s.total_rounds ?? selectedLimit);
+
+  // Word slots
+  renderWordSlots(s);
+
+  // Transcript
+  const tph  = document.getElementById('transcript-ph');
+  const ttxt = document.getElementById('transcript-text');
+  const tbox = document.getElementById('transcript-box');
+  if (s.transcript) {
+    tph.style.display  = 'none';
+    ttxt.style.display = 'inline';
+    ttxt.textContent   = s.transcript;
+    tbox.classList.add('active');
+  } else {
+    tph.style.display  = '';
+    ttxt.style.display = 'none';
+    tbox.classList.remove('active');
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.textContent = (s.feedback || '').trim() || 'Awaiting first word…';
+  fb.className   = 'feedback-box';
+  if (s.last_result === 'correct') fb.classList.add('correct');
+  if (s.last_result === 'wrong')   fb.classList.add('wrong');
+
+  // Game over
+  if (s.game_over) {
+    showGameOver(s);
+    stopPolling();
+    // Don't disconnect audio here — let the bot's closing speech finish playing.
+    // The WebSocket will close from the server side when the pipeline ends,
+    // which triggers ws.onclose and cleans up automatically.
+  }
+}
+
+function renderWordSlots(s) {
+  const container = document.getElementById('word-slots');
+  const lenNote   = document.getElementById('word-len-note');
+  const display   = s.current_word_display || '';
+
+  if (!display) {
+    container.innerHTML = '<span class="word-empty-note">Waiting for game to start</span>';
+    lenNote.textContent = '';
+    return;
+  }
+
+  const len = display.length;
+
+  // Only show correct/wrong styling briefly — if all chars are '?' it's a new round
+  const allHidden = display.split('').every(c => c === '?');
+  let slotClass = '';
+  if (!allHidden) {
+    if (s.last_result === 'correct') slotClass = ' correct';
+    if (s.last_result === 'wrong')   slotClass = ' wrong';
+  }
+
+  container.innerHTML = Array.from({ length: len }, (_, i) => {
+    const ch = display[i];
+    if (ch && ch !== '?') {
+      return `<div class="slot${slotClass}">${ch.toUpperCase()}</div>`;
+    }
+    return `<div class="slot"><div class="placeholder"></div></div>`;
+  }).join('');
+
+  lenNote.textContent = `${len} letter${len === 1 ? '' : 's'}`;
+}
+
+/* ── Game over ───────────────────────────────────────── */
+function showGameOver(s) {
+  // Hide the active game controls
+  document.getElementById('game-active').classList.add('hidden');
+  // Show the game over panel
+  const panel = document.getElementById('game-over-panel');
+  panel.classList.remove('hidden');
+  panel.classList.add('visible');
+  const total = s.total_rounds ?? selectedLimit;
+  const score = s.score ?? 0;
+  const pct   = total ? Math.round((score / total) * 100) : 0;
+  document.getElementById('go-score').textContent  = score;
+  document.getElementById('go-denom').textContent  = `out of ${total}`;
+  let msg = 'Those were tough words. Come back and try again anytime.';
+  if (pct === 100) msg = 'A perfect score. That was truly impressive spelling.';
+  else if (pct >= 80) msg = 'Outstanding. You clearly have a strong command of spelling.';
+  else if (pct >= 60) msg = 'Solid effort. You got more right than wrong.';
+  else if (pct >= 40) msg = 'Some tricky words in there, but you hung in there.';
+  document.getElementById('go-message').textContent = msg;
+}
+
+/* ── Reset ───────────────────────────────────────────── */
+function resetGame() {
+  stopPolling();
+  disconnectAudio();
+
+  document.getElementById('game-section').classList.add('hidden');
+  document.getElementById('setup-section').classList.remove('hidden');
+
+  // Restore active game UI and hide game over panel
+  document.getElementById('game-active').classList.remove('hidden');
+  const panel = document.getElementById('game-over-panel');
+  panel.classList.add('hidden');
+  panel.classList.remove('visible');
+
+  document.getElementById('transcript-text').textContent   = '';
+  document.getElementById('transcript-ph').style.display   = '';
+  document.getElementById('transcript-text').style.display = 'none';
+  document.getElementById('transcript-box').classList.remove('active');
+  document.getElementById('feedback-box').textContent = 'Awaiting first word…';
+  document.getElementById('feedback-box').className   = 'feedback-box';
+  document.getElementById('word-slots').innerHTML     = '<span class="word-empty-note">Waiting for game to start</span>';
+  document.getElementById('word-len-note').textContent = '';
+  document.getElementById('connect-btn').disabled     = false;
+  document.getElementById('connect-btn').textContent  = 'Connect mic';
+  document.getElementById('connect-btn').classList.remove('live');
+  document.getElementById('start-btn').disabled       = false;
+  document.getElementById('start-btn').textContent    = 'Start Game';
+  document.getElementById('score-val').textContent    = '0';
+  document.getElementById('round-val').textContent    = '1';
+  setMicState('idle');
+}
+
+function disconnectAudio() {
+  if (ws)           { try { ws.close(); }              catch {} ws = null; }
+  if (micProcessor) { try { micProcessor.disconnect(); } catch {} micProcessor = null; }
+  if (micSource)    { try { micSource.disconnect(); }    catch {} micSource = null; }
+  if (micStream)    { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (audioCtx)     { try { audioCtx.close(); }         catch {} audioCtx = null; }
+  audioQueue     = [];
+  isPlayingAudio = false;
+  nextPlayTime   = 0;
+}
+</script>
+</body>
+</html>
